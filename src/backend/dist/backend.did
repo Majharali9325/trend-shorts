@@ -1,0 +1,223 @@
+type _ImmutableObjectStorageRefillResult = 
+ record {
+   success: opt bool;
+   topped_up_amount: opt nat;
+ };
+type _ImmutableObjectStorageRefillInformation = record {
+                                                  proposed_top_up_amount:
+                                                   opt nat;};
+type _ImmutableObjectStorageCreateCertificateResult = 
+ record {
+   blob_hash: text;
+   method: text;
+ };
+type WarningId = nat;
+type VideoView = 
+ record {
+   commentCount: nat;
+   createdAt: Timestamp;
+   creatorId: UserId;
+   description: text;
+   duration: nat;
+   id: VideoId;
+   likeCount: nat;
+   shareCount: nat;
+   thumbnailBlob: opt ExternalBlob;
+   title: text;
+   videoBlob: ExternalBlob;
+   videoUrl: text;
+ };
+type VideoId = nat;
+type UserWarningView = 
+ record {
+   id: WarningId;
+   isRead: bool;
+   issuedAt: Timestamp;
+   message: text;
+   userId: UserId;
+ };
+type UserRole = 
+ variant {
+   admin;
+   guest;
+   user;
+ };
+type UserProfileView = 
+ record {
+   avatarBlob: opt ExternalBlob;
+   bio: text;
+   displayName: text;
+   followerCount: nat;
+   followingCount: nat;
+   id: UserId;
+   isBanned: bool;
+   joinedAt: Timestamp;
+   username: text;
+ };
+type UserId = principal;
+type Timestamp = int;
+type ReportView = 
+ record {
+   adminNote: text;
+   createdAt: Timestamp;
+   id: ReportId;
+   reason: text;
+   reporterId: UserId;
+   status: variant {
+             dismissed;
+             open;
+             resolved;
+           };
+   targetId: text;
+   targetType: variant {
+                 user;
+                 video;
+               };
+ };
+type ReportId = nat;
+type Page_5 = 
+ record {
+   items: vec ReportView;
+   nextOffset: opt nat;
+ };
+type Page_4 = 
+ record {
+   items: vec Announcement;
+   nextOffset: opt nat;
+ };
+type Page_3 = 
+ record {
+   items: vec NotificationView;
+   nextOffset: opt nat;
+ };
+type Page_2 = 
+ record {
+   items: vec VideoView;
+   nextOffset: opt nat;
+ };
+type Page_1 = 
+ record {
+   items: vec CommentView;
+   nextOffset: opt nat;
+ };
+type Page = 
+ record {
+   items: vec UserProfileView;
+   nextOffset: opt nat;
+ };
+type NotificationView = 
+ record {
+   actorId: UserId;
+   createdAt: Timestamp;
+   id: NotificationId;
+   isRead: bool;
+   notifType: NotificationType;
+   recipientId: UserId;
+ };
+type NotificationType = 
+ variant {
+   comment: record {
+              commentId: CommentId;
+              videoId: VideoId;
+            };
+   follow;
+   like: record {videoId: VideoId;};
+ };
+type NotificationId = nat;
+type ExternalBlob = blob;
+type CreateVideoArgs = 
+ record {
+   description: text;
+   duration: nat;
+   thumbnailBlob: opt ExternalBlob;
+   title: text;
+   videoBlob: ExternalBlob;
+   videoUrl: text;
+ };
+type CommentView = 
+ record {
+   authorId: UserId;
+   createdAt: Timestamp;
+   id: CommentId;
+   "text": text;
+   videoId: VideoId;
+ };
+type CommentId = nat;
+type AnnouncementId = nat;
+type Announcement = 
+ record {
+   createdAt: Timestamp;
+   id: AnnouncementId;
+   message: text;
+   sentBy: UserId;
+   title: text;
+ };
+type AdminDashboardStats = 
+ record {
+   openReports: nat;
+   totalReports: nat;
+   totalUsers: nat;
+   totalVideos: nat;
+ };
+service : {
+  _immutableObjectStorageBlobsAreLive: (hashes: vec blob) -> (vec bool) query;
+  _immutableObjectStorageBlobsToDelete: () -> (vec blob) query;
+  _immutableObjectStorageConfirmBlobDeletion: (blobs: vec blob) -> ();
+  _immutableObjectStorageCreateCertificate: (blobHash: text) ->
+   (_ImmutableObjectStorageCreateCertificateResult);
+  _immutableObjectStorageRefillCashier: (refillInformation:
+   opt _ImmutableObjectStorageRefillInformation) ->
+   (_ImmutableObjectStorageRefillResult);
+  _immutableObjectStorageUpdateGatewayPrincipals: () -> ();
+  _initializeAccessControl: () -> ();
+  addComment: (videoId: VideoId, "text": text) -> (CommentId);
+  adminBanUser: (userId: UserId) -> ();
+  adminDeleteUser: (userId: UserId) -> ();
+  adminDeleteVideo: (videoId: VideoId) -> ();
+  adminDemoteUser: (userId: UserId) -> ();
+  adminDismissReport: (reportId: ReportId, adminNote: text) -> ();
+  adminListReports: (offset: nat, limit: nat) -> (Page_5);
+  adminListUsers: (offset: nat, limit: nat) -> (Page);
+  adminListVideos: (offset: nat, limit: nat) -> (Page_2);
+  adminPromoteUser: (userId: UserId) -> ();
+  adminResolveReport: (reportId: ReportId, adminNote: text) -> ();
+  adminSendAnnouncement: (title: text, message: text) -> (Announcement);
+  adminSendWarning: (userId: UserId, message: text) -> (UserWarningView);
+  adminUnbanUser: (userId: UserId) -> ();
+  assignCallerUserRole: (user: principal, role: UserRole) -> ();
+  deleteMyVideo: (videoId: VideoId) -> ();
+  ensureProfile: () -> ();
+  fileReport: (targetType: variant {
+                             user;
+                             video;
+                           }, targetId: text, reason: text) -> (ReportView);
+  followUser: (targetId: UserId) -> ();
+  getAnnouncements: (offset: nat, limit: nat) -> (Page_4) query;
+  getCallerUserProfile: () -> (opt UserProfileView);
+  getCallerUserRole: () -> (UserRole) query;
+  getDashboardStats: () -> (AdminDashboardStats);
+  getFollowers: (userId: UserId, offset: nat, limit: nat) -> (Page) query;
+  getFollowing: (userId: UserId, offset: nat, limit: nat) -> (Page) query;
+  getHomeFeed: (offset: nat, limit: nat) -> (Page_2) query;
+  getMyNotifications: (offset: nat, limit: nat) -> (Page_3) query;
+  getUnreadNotificationCount: () -> (nat) query;
+  getUserFeed: (userId: UserId, offset: nat, limit: nat) -> (Page_2) query;
+  getUserProfile: (userId: UserId) -> (opt UserProfileView) query;
+  getUserWarnings: () -> (vec UserWarningView) query;
+  getVideo: (videoId: VideoId) -> (opt VideoView) query;
+  getVideoComments: (videoId: VideoId, offset: nat, limit: nat) ->
+   (Page_1) query;
+  isCallerAdmin: () -> (bool) query;
+  isFollowing: (targetId: UserId) -> (bool) query;
+  isLiked: (videoId: VideoId) -> (bool) query;
+  markAllNotificationsRead: () -> ();
+  markNotificationRead: (notifId: NotificationId) -> ();
+  markWarningRead: (warningId: WarningId) -> ();
+  saveCallerAvatar: ("blob": ExternalBlob) -> ();
+  saveCallerUserProfile: (displayName: text, username: text, bio: text) -> ();
+  searchUsers: (searchTerm: text, offset: nat, limit: nat) -> (Page) query;
+  shareVideo: (videoId: VideoId) -> ();
+  toggleLike: (videoId: VideoId) -> (bool);
+  unfollowUser: (targetId: UserId) -> ();
+  uploadVideo: (args: CreateVideoArgs) -> (VideoId);
+}

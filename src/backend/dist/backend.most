@@ -1,0 +1,159 @@
+// Version: 1.0.0
+type AnnouncementId__365153885 = Nat;
+type Announcement__118666094 =
+  {
+    createdAt : Timestamp__301639476;
+    id : AnnouncementId__365153885;
+    message : Text;
+    sentBy : UserId__158757552;
+    title : Text
+  };
+type CommentId__821569710 = Nat;
+type Comment__549067859 =
+  {
+    authorId : UserId__158757552;
+    createdAt : Timestamp__301639476;
+    id : CommentId__821569710;
+    var text : Text;
+    videoId : VideoId__498652803
+  };
+type Data__791452850<K, V> =
+  {var count : Nat__490723111; kvs : [var ?(K, V)]};
+type ExternalBlob__671167343 = Blob;
+type Internal__8484328<K, V> =
+  {children : [var ?Node__46230540<K, V>]; data : Data__791452850<K, V>};
+type Leaf__809889148<K, V> = {data : Data__791452850<K, V>};
+type Map__158565046<K, V> = Map__297112838<K, V>;
+type Map__297112838<K, V> =
+  {var root : Node__46230540<K, V>; var size : Nat__490723111};
+type Map__605269027<K, V> = Map__158565046<K, V>;
+type Nat__490723111 = Nat__920180692;
+type Nat__920180692 = Nat;
+type Node__46230540<K, V> =
+  {#internal : Internal__8484328<K, V>; #leaf : Leaf__809889148<K, V>};
+type NotificationId__307495059 = Nat;
+type NotificationType__463379839 =
+  {
+    #comment :
+      {commentId : CommentId__821569710; videoId : VideoId__498652803};
+    #follow;
+    #like : {videoId : VideoId__498652803}
+  };
+type Notification__264478764 =
+  {
+    actorId : UserId__158757552;
+    createdAt : Timestamp__301639476;
+    id : NotificationId__307495059;
+    var isRead : Bool;
+    notifType : NotificationType__463379839;
+    recipientId : UserId__158757552
+  };
+type ReportId__327116113 = Nat;
+type Report__404787895 =
+  {
+    var adminNote : Text;
+    createdAt : Timestamp__301639476;
+    id : ReportId__327116113;
+    reason : Text;
+    reporterId : UserId__158757552;
+    var status : {#dismissed; #open; #resolved};
+    targetId : Text;
+    targetType : {#user; #video}
+  };
+type Timestamp__301639476 = Int;
+type UserId__158757552 = Principal;
+type UserProfile__277265826 =
+  {
+    var avatarBlob : ?ExternalBlob__671167343;
+    var bio : Text;
+    var displayName : Text;
+    var followerCount : Nat;
+    var followingCount : Nat;
+    id : UserId__158757552;
+    var isBanned : Bool;
+    joinedAt : Timestamp__301639476;
+    var username : Text
+  };
+type UserRole__1073662873 = {#admin; #guest; #user};
+type UserWarning__476982216 =
+  {
+    id : WarningId__1062198433;
+    var isRead : Bool;
+    issuedAt : Timestamp__301639476;
+    message : Text;
+    userId : UserId__158757552
+  };
+type VideoId__498652803 = Nat;
+type Video__1035008865 =
+  {
+    var commentCount : Nat;
+    createdAt : Timestamp__301639476;
+    creatorId : UserId__158757552;
+    var description : Text;
+    duration : Nat;
+    id : VideoId__498652803;
+    var isDeleted : Bool;
+    var likeCount : Nat;
+    var shareCount : Nat;
+    thumbnailBlob : ?ExternalBlob__671167343;
+    var title : Text;
+    videoBlob : ExternalBlob__671167343;
+    var videoUrl : Text
+  };
+type WarningId__1062198433 = Nat;
+actor {
+  stable accessControlState :
+    {
+      var adminAssigned : Bool;
+      userRoles : Map__605269027<Principal, UserRole__1073662873>
+    };
+  stable adminState :
+    {
+      var nextAnnouncementId : Nat;
+      var nextReportId : Nat;
+      var nextWarningId : Nat
+    };
+  stable announcements :
+    {
+      var root :
+        Node__46230540<AnnouncementId__365153885, Announcement__118666094>;
+      var size : Nat__490723111
+    };
+  stable comments :
+    {
+      var root : Node__46230540<CommentId__821569710, Comment__549067859>;
+      var size : Nat__490723111
+    };
+  stable follows :
+    {var root : Node__46230540<Text, Bool>; var size : Nat__490723111};
+  stable likes :
+    {var root : Node__46230540<Text, Bool>; var size : Nat__490723111};
+  stable notifications :
+    {
+      var root :
+        Node__46230540<NotificationId__307495059, Notification__264478764>;
+      var size : Nat__490723111
+    };
+  stable profiles :
+    {
+      var root : Node__46230540<UserId__158757552, UserProfile__277265826>;
+      var size : Nat__490723111
+    };
+  stable reports :
+    {
+      var root : Node__46230540<ReportId__327116113, Report__404787895>;
+      var size : Nat__490723111
+    };
+  stable state :
+    {var nextCommentId : Nat; var nextNotifId : Nat; var nextVideoId : Nat};
+  stable videos :
+    {
+      var root : Node__46230540<VideoId__498652803, Video__1035008865>;
+      var size : Nat__490723111
+    };
+  stable warnings :
+    {
+      var root : Node__46230540<WarningId__1062198433, UserWarning__476982216>;
+      var size : Nat__490723111
+    }
+};

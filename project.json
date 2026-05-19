@@ -1,0 +1,22 @@
+{
+  "overview": "Trend Shorts is a short-form video social platform with a full admin panel. Users can create profiles, upload and share videos, follow others, and interact via likes and comments. Admins get a secure dashboard to manage users, videos, and reported content.",
+  "features": [
+    "Short video upload and feed",
+    "User profiles with followers and following",
+    "Likes, comments, and sharing",
+    "Admin dashboard with usage statistics",
+    "User management: view, search, ban/unban, delete",
+    "Video management: view, delete, approve/remove",
+    "Reports and content moderation with warning system",
+    "Role-based admin authentication"
+  ],
+  "category": "social",
+  "tags": [
+    "social-media",
+    "short-video",
+    "admin-panel",
+    "content-moderation",
+    "user-management"
+  ],
+  "last_updated": "2026-05-16T16:56:26.705Z"
+}

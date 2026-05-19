@@ -1,0 +1,19 @@
+{
+  "name": "Trend Shorts",
+  "short_name": "TrendShorts",
+  "description": "Short videos for the next generation",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0a0f",
+  "theme_color": "#0a0a0f",
+  "categories": ["social", "entertainment"],
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "any",
+      "type": "image/x-icon"
+    }
+  ],
+  "prefer_related_applications": false
+}
